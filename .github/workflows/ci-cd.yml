@@ -3,7 +3,7 @@ name: CI/CD Pipeline
 on:
   pull_request:
     branches: [main]
-    types: [opened, synchronize]
+    types: [opened, synchronize, reopened]
 
 jobs:
   lint:
@@ -32,22 +32,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v3
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
 
   test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    strategy:
-      matrix:
-        app: [aws-s3, azure-sa]
-    defaults:
-      run:
-        working-directory: src/${{ matrix.app }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
@@ -55,13 +49,44 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install test dependencies
         run: npm install
+      - name: Run Mocha unit tests
+        run: npm test
       - name: Check JS syntax
-        run: node --check index.js
+        run: |
+          node --check src/aws-s3/index.js
+          node --check src/azure-sa/index.js
+
+  sonarqube:
+    name: SonarQube Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+      - name: Cache SonarQube packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=kingross78
+            -Dsonar.projectKey=KingRoss78_WoC-DevOps-Project
+            -Dsonar.sources=src
+            -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/uploads/**
+            -Dsonar.tests=test
 
   build:
-    needs: [lint, security-scan, test]
+    needs: [lint, security-scan, test, sonarqube]
     runs-on: ubuntu-latest
     permissions:
       contents: read
