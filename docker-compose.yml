@@ -1,0 +1,34 @@
+services:
+  aws-s3:
+    build:
+      context: .
+      args:
+        APP: aws-s3
+    image: filevault-aws-s3
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+    env_file:
+      - path: ./src/aws-s3/.env
+        required: false
+    volumes:
+      - ./src/aws-s3/uploads:/app/uploads
+      - ./src/aws-s3/filesData.json:/app/filesData.json
+
+  azure-sa:
+    build:
+      context: .
+      args:
+        APP: azure-sa
+    image: filevault-azure-sa
+    ports:
+      - "3001:3000"
+    environment:
+      PORT: "3000"
+    env_file:
+      - path: ./src/azure-sa/.env
+        required: false
+    volumes:
+      - ./src/azure-sa/uploads:/app/uploads
+      - ./src/azure-sa/filesData.json:/app/filesData.json
