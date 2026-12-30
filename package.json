@@ -3,8 +3,9 @@
   "version": "1.0.0",
   "description": "FileVault is a modern file uploading application with versions for both AWS S3 and Azure Blob Storage. It features a clean interface with light/dark mode toggle and file management capabilities.",
   "main": "index.js",
-    "scripts": {
-    "lint": "eslint src"
+  "scripts": {
+    "lint": "eslint src",
+    "test": "mocha"
   },
   "repository": {
     "type": "git",
@@ -20,6 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "mocha": "^12.0.3"
   }
 }
